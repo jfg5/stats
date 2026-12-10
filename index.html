@@ -164,6 +164,11 @@ main{padding:10px;gap:14px}.hd{gap:6px;padding:14px 10px 18px}.hd img{width:54px
 @media(max-width:700px){#hfb{display:inline-flex;flex:none}.hf{display:none;width:100%;flex-wrap:wrap;gap:8px}.hf.open{display:flex}.brand{width:auto;margin-right:auto}.vt{order:0}header{gap:8px}
  #detail .hd{grid-template-columns:1fr auto 1fr}.panel{padding:12px}.rr{grid-template-columns:44px 1fr 22px 52px 22px 1fr;font-size:13px}}
 .pv .so{z-index:3}#list{scrollbar-width:thin}@media(max-width:700px){#list{max-height:360px}}
+.mlg{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut);margin:6px 2px 8px}.mlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px;vertical-align:-1px}
+.mw{position:relative;height:170px;background:linear-gradient(#ffffff06,#ffffff03);border-radius:12px;overflow:hidden}.mw svg{position:absolute;inset:0;width:100%;height:100%}
+.mk{position:absolute;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#0b1020;border:1.5px solid #ffffff55;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:2}.mk.up{top:4px}.mk.dn{bottom:4px}
+.mt2{position:relative;height:20px;margin:6px 0 16px;font-size:11px;font-weight:700;color:var(--mut)}.mt2 span{position:absolute}
+@media(max-width:700px){.welcome{display:none}}.mob .welcome{display:none}
 </style></head><body>
 <header><div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#3b82f6"/><path d="M16 9l5.5 4-2 6.5h-7L10.5 13z" fill="#fff"/><path d="M16 9V4M21.5 13l5-2M19.5 19.5l3.5 4.5M12.5 19.5L9 24M10.5 13l-5-2" stroke="#fff" stroke-width="1.5" fill="none"/></svg>Live Soccer <small>Match Centre</small></div><div class="vt"><button class="on" data-v="m">Matches</button><button data-v="r">All games</button></div><button class="chip" id="hfb">☰ Filters</button><div class="hf" id="hf"><input type="search" id="q" placeholder="Search team…" size="14"><select id="lg"></select><label class="chip"><input type="checkbox" id="lo"><i class="dot"></i> Live only</label><label class="chip" id="svw" title="Fewer API calls: live ratings refresh only when you press Refresh"><input type="checkbox" id="sv"> Data saver</label><button class="chip" id="apik">🔑 Ratings API</button><button class="chip" id="shr">Share</button><input type="date" id="dt" title="Pick a day"><button class="chip" id="stg">⚙ Alerts</button><span id="upd"></span></div></header>
 <div id="toast"></div>
@@ -171,7 +176,7 @@ main{padding:10px;gap:14px}.hd{gap:6px;padding:14px 10px 18px}.hd img{width:54px
 <section id="detail"><div class="welcome"><h2>Live match centre</h2><p>Pick a match to follow it live.</p><div class="wg"><div><b>📊 Live stats</b><span>Possession, shots, passes, cards, corners</span></div><div><b>🧑‍🤝‍🧑 Lineups &amp; ratings</b><span>Formations, photos, player ratings, tap a player for details</span></div><div><b>🎯 Win probability</b><span>Updates with score, time and cards</span></div><div><b>🏟️ Venue &amp; weather</b><span>Capacity, surface, kickoff forecast</span></div></div></div></section>
 <aside id="side"><div id="tbl"><div class="empty">Select a match to see the league table</div></div><div id="venue"></div><div id="xtra"></div></aside></main>
 <div id="pm"></div>
-<footer>Data: ESPN, API-Sports, Open-Meteo, Wikipedia. Player ratings come from API-Sports when connected, otherwise they are estimated. Unofficial, not affiliated with any league or club.</footer>
+<footer>Data: ESPN, API-Sports, Open-Meteo, Wikipedia. Player ratings come from API-Sports when connected, otherwise they are estimated. Unofficial, not affiliated with any league or club. · Build Dec 9</footer>
 <script>
 const $=id=>document.getElementById(id);
 const LG={'mex.1':'Liga MX','eng.1':'Premier League','esp.1':'LaLiga','ger.1':'Bundesliga','ita.1':'Serie A','fra.1':'Ligue 1','uefa.champions':'Champions League','uefa.europa':'Europa League','usa.1':'MLS','bra.1':'Brasileirão','arg.1':'Liga Argentina','ned.1':'Eredivisie','por.1':'Primeira Liga','conmebol.libertadores':'Libertadores','fifa.world':'World Cup'};
@@ -607,13 +612,13 @@ function renderExtras(d,c){
   h+=`<a class="vcard xc" href="${esc(href)}" target="_blank" rel="noopener"><h4>Highlights</h4>${th?`<img src="${esc(th)}" alt="">`:''}<span>${esc(vd.headline||vd.description||'Watch highlights')}</span></a>`}
  if(h!==XC){XC=h;el.innerHTML=h}}
 document.addEventListener('click',e=>{const t=e.target,rr=t.closest&&t.closest('.rr'),vb=t.closest&&t.closest('.vt button'),rh=t.closest&&t.closest('.rh');
- if(vb){setView(vb.dataset.v,false);if(vb.dataset.v==='r')renderResults();else if(sel[1])loadDetail();else $('detail').innerHTML=WEL;return}
+ if(vb){setView(vb.dataset.v,false);if(vb.dataset.v==='r')renderResults();else if(sel[1])loadDetail();else $('detail').innerHTML=isMob()?'':WEL;return}
  if(rr){sel=[rr.dataset.lg,rr.dataset.id];location.hash=sel.join('|');setView('m',true);renderList();loadDetail();if(innerWidth<=900)setTimeout(()=>$('detail').scrollIntoView({behavior:'smooth'}),150);return}
  if(rh){COL[rh.dataset.col]=!COL[rh.dataset.col];renderResults();return}
  if(t.id==='bk'){setView('r',false);renderResults()}});
 // ---- v5: device detect, mobile lineup, momentum, all-games, vertical share image ----
-const MQ=matchMedia('(max-width:700px)'),isMob=()=>MQ.matches||('ontouchstart' in window&&innerWidth<=900);let MT='home',LCS=null,GL={h:[],a:[]};
-const syncMob=()=>{document.body.classList.toggle('mob',isMob());if(LASTD&&$('pitch')&&LCS)pitch(LASTD,LCS)};MQ.addEventListener('change',syncMob);addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(syncMob,150)});syncMob();
+const MQ=matchMedia('(max-width:700px)'),isMob=()=>MQ.matches||('ontouchstart' in window&&/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)&&innerWidth<=1000);let MT='home',LCS=null,GL={h:[],a:[]};
+const syncMob=()=>{document.body.classList.toggle('mob',isMob());document.querySelectorAll('.welcome').forEach(w=>w.style.display=isMob()?'none':'');if(LASTD&&$('pitch')&&LCS)pitch(LASTD,LCS)};MQ.addEventListener('change',syncMob);addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(syncMob,150)});syncMob();
 const FIELDV=`<svg viewBox="0 0 68 105" preserveAspectRatio="none">${[0,1,2,3,4,5,6].map(i=>`<rect y="${i*15}" width="68" height="7.5" fill="#ffffff06"/>`).join('')}<g fill="none" stroke="#ffffff2e" stroke-width=".3"><rect x="1" y="1" width="66" height="103"/><path d="M1 52.5h66"/><circle cx="34" cy="52.5" r="9.15"/><rect x="13.85" y="1" width="40.3" height="16.5"/><rect x="13.85" y="87.5" width="40.3" height="16.5"/><rect x="24.85" y="1" width="18.3" height="5.5"/><rect x="24.85" y="98.5" width="18.3" height="5.5"/></g></svg>`;
 function sub(p,subs,col){const a=p.athlete||{},x=p._api,r=rt(p),m=p.subbedIn?subMin(p,subs,false):'',img=(x&&x.photo)||(a.headshot&&a.headshot.href)||(a.id?`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`:'');
  return`<div class="sp"><div class="av" style="--tc:${col}"><span class="jn0">${p.jersey||''}</span>${img?`<img src="${img}" alt="" onload="this.parentNode.classList.add('hp')" onerror="this.remove()">`:''}${r?`<em class="rt ${r>=7?'g':r>=5?'o':'r'}">${r}</em>`:''}${p.subbedIn?`<div class="so in">${m?`<small>${m}</small>`:''}<u>→</u></div>`:''}${sv(p,'yellowCards')?'<s class="yc"></s>':''}${sv(p,'redCards')?'<s class="yc rd"></s>':''}<div class="ic">${sv(p,'totalGoals')?'<b>⚽</b>':''}${sv(p,'goalAssists')?'<b>👟</b>':''}</div></div><div class="nm"><span>${p.jersey||''}</span> ${shortName(a)}</div><small>${esc((p.position||{}).displayName||'')}</small></div>`}
@@ -625,18 +630,27 @@ function mobPitch(d,cs,subs,h,a){
  $('bn').innerHTML='';updKey()}
 function momentum(d,H,A){
  const el=$('mtl');if(!el)return;
- const hn=H.team.displayName,an=A.team.displayName,W=[[/goal(?!\s*kick)/i,6],[/penalty/i,4],[/saved|on target/i,3],[/blocked/i,2],[/missed|misses|wide|over the bar|off target|high/i,1.5],[/corner/i,2],[/free kick|offside/i,.8]];
- const mn=e=>{const m=String(e.time&&e.time.displayValue||e.clock&&e.clock.displayValue||'').match(/(\d+)'?\s*\+?\s*(\d+)?/);return m?(+m[1])+(+m[2]||0):-1},ev=[],ks=(d.keyEvents||[]).filter(e=>e.type&&/goal|red card|sent off/i.test(e.type.text||'')&&e.clock&&!/disallow|kick/i.test(e.type.text||''));
+ const pm=new Map(),add=(s,sd)=>{s=String(s||'').toLowerCase().trim();if(s.length>=4&&!pm.has(s))pm.set(s,sd)};
+ [[H,'h'],[A,'a']].forEach(([x,sd])=>{const t=x.team;[t.displayName,t.shortDisplayName,t.name,t.location].forEach(v=>add(v,sd))});
+ (d.rosters||[]).forEach(r=>{const sd=r.homeAway==='home'?'h':'a';(r.roster||[]).forEach(p=>{const a=p.athlete||{};add(a.displayName,sd);const w=String(a.displayName||'').split(' ');if(w.length>1)add(w[w.length-1],sd)})});
+ const first=s=>{s=s.toLowerCase();let b=null,bi=1e9;pm.forEach((sd,k)=>{const i=s.indexOf(k);if(i>=0&&i<bi){bi=i;b=sd}});return b},
+  side=e=>{const pid=e.play&&e.play.team&&String(e.play.team.id);if(pid===String(H.team.id))return'h';if(pid===String(A.team.id))return'a';const t=e.text||'';for(const p of(t.match(/\(([^)]+)\)/g)||[])){const s=first(p);if(s)return s}return first(t)};
+ const W=[[/goal(?!\s*kick)/i,4],[/penalty/i,3],[/saved|on target/i,3],[/blocked/i,1.8],[/missed|misses|wide|over the bar|off target|high|post|bar/i,1.5],[/corner/i,1.6],[/free kick/i,.6],[/offside/i,.5]];
+ const mn=e=>{const m=String(e.time&&e.time.displayValue||e.clock&&e.clock.displayValue||'').match(/(\d+)'?\s*\+?\s*(\d+)?/);return m?(+m[1])+(+m[2]||0):-1},
+  ks=(d.keyEvents||[]).filter(e=>e.type&&/goal|red card|sent off/i.test(e.type.text||'')&&e.clock&&!/disallow|kick/i.test(e.type.text||''));
  let mx=90;[...CM,...ks].forEach(e=>{mx=Math.max(mx,mn(e))});mx=Math.min(mx,130);
- const hv=new Array(mx+1).fill(0),av=new Array(mx+1).fill(0);let tot=0;
- CM.forEach(e=>{const t=e.text||'',m=mn(e);if(m<0||m>mx)return;const w=(W.find(([r])=>r.test(t))||[])[1];if(!w||/^foul|^lineups|^second half|^first half/i.test(t))return;
-  const i1=t.indexOf(hn),i2=t.indexOf(an),pid=e.play&&e.play.team&&String(e.play.team.id);let home;
-  if(pid)home=pid===String(H.team.id);else if(i1<0&&i2<0)return;else home=i2<0||(i1>=0&&i1<i2);
-  (home?hv:av)[m]+=w;tot+=w});
- const K=[1,2,3,4,3,2,1],net=hv.map((_,i)=>{let s=0,k=0;K.forEach((w,j)=>{const x=i+j-3;if(x>=0&&x<=mx){s+=w*(hv[x]-av[x]);k+=w}});return s/k}),M=Math.max(.001,...net.map(Math.abs)),X=i=>i/mx*400,Y=v=>60-v/M*46;
- const area=f=>`M0 60 `+net.map((v,i)=>`L${X(i).toFixed(1)} ${Y(f(v)).toFixed(1)}`).join(' ')+` L400 60Z`;
- const mk=ks.map(e=>{const home=String((e.team||{}).id)===String(H.team.id),m=Math.min(mn(e),mx),x=Math.min(392,Math.max(8,X(m))),ic=/red|sent/i.test(e.type.text)?'🟥':'⚽';return`<text x="${x}" y="${home?13:116}" font-size="10" text-anchor="middle">${ic}</text>`}).join('');
- el.innerHTML=`<h3>Momentum <small style="text-transform:none;letter-spacing:0;font-weight:500">· estimated from match events</small></h3><svg class="mom" viewBox="0 0 400 124" preserveAspectRatio="none">${tot?`<path d="${area(v=>Math.max(v,0))}" style="fill:var(--hc);opacity:.9"/><path d="${area(v=>Math.min(v,0))}" style="fill:var(--ac);opacity:.9"/>`:''}<path d="M0 60H400" stroke="#ffffff30" stroke-width=".6"/><path d="M${X(45)} 20V100" stroke="#ffffff22" stroke-width=".6" stroke-dasharray="2 3"/>${mk}</svg><div class="mtk"><span>0'</span><span>HT</span><span>FT</span></div>${tot?'':'<div class="wpn">Momentum fills in as match commentary arrives.</div>'}`}
+ const ph=new Array(mx+1).fill(0),pa=new Array(mx+1).fill(0);let tot=0;
+ CM.forEach(e=>{const t=e.text||'',m=mn(e);if(m<0||m>mx||/^(lineups|first half|second half|half|match ends|substitution)/i.test(t))return;
+  const foul=/^foul/i.test(t),w=foul?.6:(W.find(([r])=>r.test(t))||[])[1];if(!w)return;let s=side(e);if(!s)return;if(foul)s=s==='h'?'a':'h';
+  tot+=w;const arr=s==='h'?ph:pa;for(let k=Math.max(0,m-6);k<=Math.min(mx,m+6);k++)arr[k]+=w*Math.exp(-Math.abs(k-m)/2)});
+ const st=d.header.competitions[0].status.type.state,cur=st==='post'?mx:Math.min(mx,Math.ceil(minNow())||0),net=ph.map((v,i)=>v-pa[i]),M=Math.max(3,...net.map(Math.abs)),X=i=>i/mx*400,Y=v=>50-Math.sign(v)*Math.pow(Math.abs(v)/M,.8)*36;
+ const sp=pts=>{let p=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],e=pts[i+2]||c;p+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return p},
+  area=f=>{const pts=[];for(let i=0;i<=cur;i++)pts.push([X(i),Y(f(net[i]))]);return pts.length<2?'':sp(pts)+` L${X(cur).toFixed(1)} 50 L0 50Z`};
+ const mk=ks.map(e=>{const home=String((e.team||{}).id)===String(H.team.id),m=Math.min(mn(e),mx),nm=(((e.participants||[])[0]||{}).athlete||{}).displayName||e.shortText||'';
+  return`<span class="mk ${home?'up':'dn'}" style="left:${Math.min(97,Math.max(3,m/mx*100)).toFixed(1)}%" title="${esc(nm)} ${esc(e.clock.displayValue)}">${/red|sent/i.test(e.type.text)?'🟥':'⚽'}</span>`}).join('');
+ el.innerHTML=`<h3>Momentum <small style="text-transform:none;letter-spacing:0;font-weight:500">· estimated from match events</small></h3><div class="mlg"><span><i style="background:var(--hc)"></i>${esc(H.team.displayName)}</span><span>${esc(A.team.displayName)}<i style="background:var(--ac)"></i></span></div>
+ <div class="mw"><svg viewBox="0 0 400 100" preserveAspectRatio="none">${tot?`<path d="${area(v=>Math.max(v,0))}" style="fill:var(--hc);opacity:.92"/><path d="${area(v=>Math.min(v,0))}" style="fill:var(--ac);opacity:.92"/>`:''}<path d="M0 50H400" stroke="#ffffff33" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M${X(45).toFixed(1)} 4V96" stroke="#ffffff2a" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/></svg>${mk}</div>
+ <div class="mt2"><span style="left:0">0'</span><span style="left:${(45/mx*100).toFixed(1)}%;transform:translateX(-50%)">HT</span><span style="right:0">FT</span></div>${tot?'':'<div class="wpn">Momentum fills in as match commentary arrives.</div>'}`}
 function renderResults(){
  if(VIEW!=='r')return;
  const lg=$('lg').value,q=$('q').value.toLowerCase(),L=EV.filter(e=>(!lg||e.lg===lg)&&(!q||(e.h.name+e.a.name).toLowerCase().includes(q))),n=s=>L.filter(e=>e.state===s).length,rk={in:0,pre:1,post:2};
